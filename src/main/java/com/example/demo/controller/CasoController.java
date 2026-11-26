@@ -2,9 +2,9 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Caso;
 
-import jakarta.servlet.http.HttpSession;
-
 import org.javalite.activejdbc.Model;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,20 +17,18 @@ import java.util.Map;
 @Controller
 public class CasoController {
 
+    private String getUsuarioActual() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return (auth != null && auth.isAuthenticated()) ? auth.getName() : "abogado";
+    }
+
     @GetMapping("/")
-    public String listarCasos(HttpSession session, org.springframework.ui.Model model) {
-        
-        // 1. CANDADO DE SEGURIDAD
-        if (session.getAttribute("usuarioLogueado") == null) {
-            return "redirect:/login";
-        }
+    public String listarCasos(org.springframework.ui.Model model) {
+        String usuarioActual = getUsuarioActual();
         List<Map<String, Object>> casos = new ArrayList<>();
         try {
-            System.out.println("=== COLUMNAS DE CASOS ===");
-            for (Map row : org.javalite.activejdbc.Base.findAll("SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'casos'")) {
-                System.out.println(row.get("column_name") + " : " + row.get("data_type"));
-            }
-            for (Map row : org.javalite.activejdbc.Base.findAll("SELECT * FROM casos ORDER BY id desc")) {
+            for (Map row : org.javalite.activejdbc.Base.findAll(
+                    "SELECT * FROM casos WHERE usuario_propietario = ? ORDER BY id desc", usuarioActual)) {
                 Map<String, Object> m = new HashMap<>(row);
 
                 // Asegurar claves no nulas para Mustache
@@ -268,15 +266,17 @@ public class CasoController {
                 ? hora_docs.trim()
                 : null;
 
+        String usuarioActual = getUsuarioActual();
+
         try {
             org.javalite.activejdbc.Base.exec("ALTER TABLE casos ADD COLUMN IF NOT EXISTS requiere_docs BOOLEAN DEFAULT false;");
             org.javalite.activejdbc.Base.exec("ALTER TABLE casos ADD COLUMN IF NOT EXISTS fecha_docs DATE;");
             org.javalite.activejdbc.Base.exec("ALTER TABLE casos ADD COLUMN IF NOT EXISTS hora_docs VARCHAR(10);");
 
             org.javalite.activejdbc.Base.exec(
-                    "INSERT INTO casos (titulo, descripcion, tipo, estado, expediente, jurisdiccion, rol_parte, honorarios, honorarios_pagados, fecha_inicio, fecha_vencimiento, tiene_audiencia, fecha_audiencia, requiere_docs, fecha_docs, hora_docs) " +
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    titulo, desc, tipoVal, estadoVal, expVal, jurisVal, rolVal, honVal, pagadoVal, sqlFechaInicio, sqlFechaVenc, tieneAudVal, sqlFechaAud, reqDocsVal, sqlFechaDocs, horaDocsVal
+                    "INSERT INTO casos (titulo, descripcion, tipo, estado, expediente, jurisdiccion, rol_parte, honorarios, honorarios_pagados, fecha_inicio, fecha_vencimiento, tiene_audiencia, fecha_audiencia, requiere_docs, fecha_docs, hora_docs, usuario_propietario) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    titulo, desc, tipoVal, estadoVal, expVal, jurisVal, rolVal, honVal, pagadoVal, sqlFechaInicio, sqlFechaVenc, tieneAudVal, sqlFechaAud, reqDocsVal, sqlFechaDocs, horaDocsVal, usuarioActual
             );
         } catch (Exception e) {
             // Fallback modelo básico
@@ -292,6 +292,7 @@ public class CasoController {
             nuevoCaso.set("requiere_docs", reqDocsVal);
             if (sqlFechaDocs != null) nuevoCaso.set("fecha_docs", sqlFechaDocs);
             if (horaDocsVal != null) nuevoCaso.set("hora_docs", horaDocsVal);
+            nuevoCaso.set("usuario_propietario", usuarioActual);
             nuevoCaso.saveIt();
         }
 
@@ -662,6 +663,11 @@ public class CasoController {
                     false,
                     null,
                     null
+            );
+
+            org.javalite.activejdbc.Base.exec(
+                    "UPDATE casos SET usuario_propietario = ? WHERE usuario_propietario IS NULL;",
+                    getUsuarioActual()
             );
 
             return "OK - Casos del día y muestra cargados con éxito para la fecha " + today;

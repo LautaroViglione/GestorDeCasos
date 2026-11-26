@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import java.util.ArrayList;
@@ -12,9 +14,12 @@ public class CalendarioController {
 
     @GetMapping("/calendario")
     public String calendario(org.springframework.ui.Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String usuarioActual = (auth != null && auth.isAuthenticated()) ? auth.getName() : "abogado";
         List<Map<String, Object>> eventos = new ArrayList<>();
         try {
-            for (Map row : org.javalite.activejdbc.Base.findAll("SELECT * FROM casos ORDER BY id desc")) {
+            for (Map row : org.javalite.activejdbc.Base.findAll(
+                    "SELECT * FROM casos WHERE usuario_propietario = ? ORDER BY id desc", usuarioActual)) {
                 String idStr = row.get("id") != null ? row.get("id").toString() : "0";
                 String titulo = row.get("titulo") != null ? row.get("titulo").toString() : "Sin título";
                 String desc = row.get("descripcion") != null ? row.get("descripcion").toString() : "";

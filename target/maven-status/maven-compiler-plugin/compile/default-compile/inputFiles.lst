@@ -2,6 +2,9 @@
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/config/DbFilter.java
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/controller/CalendarioController.java
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/controller/CasoController.java
+/home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/controller/GlobalModelAdvice.java
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/controller/LoginController.java
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/controller/TareasController.java
 /home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/model/Caso.java
+/home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/security/SecurityConfig.java
+/home/lautaro/Escritorio/Lautaro/Proyectos/GestorDeCasos/src/main/java/com/example/demo/security/UsuarioDetailsService.java

@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import java.time.LocalDate;
@@ -15,6 +17,8 @@ public class TareasController {
 
     @GetMapping("/tareas")
     public String tareas(org.springframework.ui.Model model) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String usuarioActual = (auth != null && auth.isAuthenticated()) ? auth.getName() : "abogado";
         List<Map<String, Object>> casosHoy = new ArrayList<>();
         List<Map<String, Object>> audienciasHoy = new ArrayList<>();
         List<Map<String, Object>> vencimientosHoy = new ArrayList<>();
@@ -24,7 +28,8 @@ public class TareasController {
         int counter = 1;
 
         try {
-            for (Map row : org.javalite.activejdbc.Base.findAll("SELECT * FROM casos ORDER BY id desc")) {
+            for (Map row : org.javalite.activejdbc.Base.findAll(
+                    "SELECT * FROM casos WHERE usuario_propietario = ? ORDER BY id desc", usuarioActual)) {
                 String idStr = row.get("id") != null ? row.get("id").toString() : String.valueOf(counter++);
                 String titulo = row.get("titulo") != null ? row.get("titulo").toString() : "Sin título";
                 String desc = row.get("descripcion") != null ? row.get("descripcion").toString() : "";

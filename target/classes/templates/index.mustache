@@ -383,6 +383,9 @@
                 <button type="button" class="modal__close" id="btnCloseModal">&times;</button>
             </div>
             <form action="/crear" method="POST" class="modal__form">
+                {{#_csrf}}
+                <input type="hidden" name="{{parameterName}}" value="{{token}}">
+                {{/_csrf}}
                 <div class="form-group">
                     <label for="titulo" class="form-label">Título / Carátula del Caso *</label>
                     <input type="text" id="titulo" name="titulo" class="form-input" placeholder="Ej: Daños y Perjuicios - García c/ López" required>
